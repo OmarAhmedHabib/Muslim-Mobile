@@ -1,5 +1,5 @@
 /* =========================================================
-   LIVE TV (API-driven)
+   LIVE TV (API-driven, explicit playback only)
 ========================================================= */
 (function () {
   var video = document.getElementById('NQR-video');
@@ -12,50 +12,129 @@
   var currentName = document.getElementById('NQR-current-name');
   var status = document.getElementById('NQR-status');
   var chipsWrap = document.querySelector('.tv-chips');
-  var hls = null, currentURL = '';
+  var hls = null, retryTimer = null, currentURL = '';
+  var selectedURL = '', selectedName = '', playbackToken = null, generation = 0;
 
-  function setStatus(t) { if (status) status.textContent = t; }
-  function showLoading() { loading.classList.add('show'); }
-  function hideLoading() { loading.classList.remove('show'); }
-  function destroyHLS() { if (hls) { try { hls.destroy(); } catch (e) {} hls = null; } }
+  function setStatus(text) { if (status) status.textContent = text; }
+  function showLoading() { if (loading) loading.classList.add('show'); }
+  function hideLoading() { if (loading) loading.classList.remove('show'); }
 
-  function playChannel(url, name) {
-    currentURL = url;
-    title.textContent = 'البث المباشر لـ ' + name;
-    coverTitle.textContent = name;
-    currentName.textContent = name;
-    setStatus('جاري الاتصال...');
-    showLoading();
+  function destroyHLS() {
+    if (retryTimer) {
+      window.clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+    if (hls) {
+      try { hls.destroy(); } catch (e) {}
+      hls = null;
+    }
+  }
+
+  function releaseStream() {
+    generation++;
     destroyHLS();
+    currentURL = '';
+    playbackToken = null;
+    hideLoading();
+    if (bigPlay) bigPlay.classList.remove('hide');
+    if (cover) {
+      cover.style.opacity = '1';
+      cover.style.pointerEvents = '';
+    }
+  }
 
+  function clearVideoSource() {
     try { video.pause(); } catch (e) {}
     video.removeAttribute('src');
     video.load();
+  }
 
-    // Native HLS (Safari / iOS)
-    if (video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = url;
-      video.load();
-      video.play().catch(function(){});
+  if (window.MediaLifecycle) {
+    window.MediaLifecycle.register('live-tv', video, releaseStream);
+  }
+
+  function selectChannel(url, name) {
+    if (window.MediaLifecycle) window.MediaLifecycle.stop('live-tv');
+    else {
+      releaseStream();
+      clearVideoSource();
+    }
+    selectedURL = url;
+    selectedName = name;
+    if (title) title.textContent = 'البث المباشر لـ ' + name;
+    if (coverTitle) coverTitle.textContent = name;
+    if (currentName) currentName.textContent = name;
+    setStatus('جاهز للتشغيل');
+    hideLoading();
+    if (cover) {
+      cover.style.opacity = '1';
+      cover.style.pointerEvents = '';
+    }
+    if (bigPlay) bigPlay.classList.remove('hide');
+  }
+
+  function playChannel(url, name) {
+    if (!url) return;
+    if (video.paused && currentURL === url && playbackToken !== null &&
+        window.MediaLifecycle && window.MediaLifecycle.isCurrent('live-tv', playbackToken)) {
+      showLoading();
+      video.play().catch(function () {});
       return;
     }
 
-    // HLS.js
-    if (window.Hls && Hls.isSupported()) {
-      hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+    var token = window.MediaLifecycle ? window.MediaLifecycle.begin('live-tv') : ++generation;
+    if (window.MediaLifecycle && token === null) return;
+    generation++;
+    var request = generation;
+    playbackToken = token;
+    currentURL = url;
+    selectedURL = url;
+    selectedName = name;
+    if (title) title.textContent = 'البث المباشر لـ ' + name;
+    if (coverTitle) coverTitle.textContent = name;
+    if (currentName) currentName.textContent = name;
+    setStatus('جاري الاتصال...');
+    showLoading();
+    destroyHLS();
+    clearVideoSource();
+
+    function isCurrentRequest() {
+      return request === generation && currentURL === url &&
+        (!window.MediaLifecycle || window.MediaLifecycle.isCurrent('live-tv', token));
+    }
+
+    if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = url;
+      video.load();
+      if (isCurrentRequest()) video.play().catch(function () {});
+      return;
+    }
+
+    if (window.Hls && window.Hls.isSupported()) {
+      hls = new window.Hls({ enableWorker: true, lowLatencyMode: true });
       hls.loadSource(url);
       hls.attachMedia(video);
-      hls.on(Hls.Events.MANIFEST_PARSED, function () {
+      hls.on(window.Hls.Events.MANIFEST_PARSED, function () {
+        if (!isCurrentRequest()) return;
         setStatus('تم التحميل');
         hideLoading();
         video.play().catch(function () {});
       });
-      hls.on(Hls.Events.ERROR, function (event, data) {
-        if (!data.fatal) return;
+      hls.on(window.Hls.Events.ERROR, function (event, data) {
+        if (!isCurrentRequest() || !data.fatal) return;
         setStatus('مشكلة في الاتصال...');
-        if (data.type === Hls.ErrorTypes.NETWORK_ERROR) setTimeout(function () { if (hls) hls.startLoad(); }, 2000);
-        else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) { try { hls.recoverMediaError(); } catch (e) {} }
-        else { destroyHLS(); setStatus('تعذر التشغيل'); }
+        if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
+          retryTimer = window.setTimeout(function () {
+            retryTimer = null;
+            if (isCurrentRequest() && hls) hls.startLoad();
+          }, 2000);
+        } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
+          try { hls.recoverMediaError(); } catch (e) {}
+        } else {
+          destroyHLS();
+          setStatus('تعذر التشغيل');
+          hideLoading();
+        }
       });
       return;
     }
@@ -64,7 +143,6 @@
     setStatus('المتصفح لا يدعم HLS');
   }
 
-  // Build chips from API
   function buildChips(list) {
     if (!chipsWrap) return;
     chipsWrap.innerHTML = '';
@@ -76,25 +154,23 @@
       btn.dataset.name = item.name;
       btn.innerHTML = '<span class="dot"></span><span>' + item.name + '</span>';
       btn.addEventListener('click', function () {
-        chipsWrap.querySelectorAll('.tv-chip').forEach(function (c) { c.classList.remove('active'); });
+        chipsWrap.querySelectorAll('.tv-chip').forEach(function (chip) { chip.classList.remove('active'); });
         btn.classList.add('active');
-        playChannel(item.url, item.name);
+        selectChannel(item.url, item.name);
       });
       chipsWrap.appendChild(btn);
     });
-    if (list[0]) playChannel(list[0].url, list[0].name);
+    if (list[0]) selectChannel(list[0].url, list[0].name);
   }
 
-  // Fetch from API
   fetch('https://mp3quran.net/api/v3/live-tv?language=ar')
-    .then(function (r) { return r.json(); })
+    .then(function (response) { return response.json(); })
     .then(function (data) {
       if (data && data.livetv && data.livetv.length) buildChips(data.livetv);
       else fallback();
     })
-    .catch(function () { fallback(); });
+    .catch(fallback);
 
-  // Fallback if API fails
   function fallback() {
     buildChips([
       { name: 'قناة القرآن الكريم', url: 'https://win.holol.com/live/quran/playlist.m3u8' },
@@ -102,21 +178,28 @@
     ]);
   }
 
-  // Controls
-  bigPlay.addEventListener('click', function () {
-    if (video.paused || video.readyState === 0) {
-      if (currentURL) { showLoading(); video.play().catch(function () {}); }
-    } else video.pause();
-  });
+  if (bigPlay) {
+    bigPlay.addEventListener('click', function () {
+      if (video.paused) playChannel(selectedURL, selectedName);
+      else video.pause();
+    });
+  }
   video.addEventListener('playing', function () {
     hideLoading();
-    cover.style.opacity = '0';
-    cover.style.pointerEvents = 'none';
-    bigPlay.classList.add('hide');
+    if (cover) {
+      cover.style.opacity = '0';
+      cover.style.pointerEvents = 'none';
+    }
+    if (bigPlay) bigPlay.classList.add('hide');
     setStatus('يعمل الآن');
   });
-  video.addEventListener('pause', function () { bigPlay.classList.remove('hide'); });
-  video.addEventListener('waiting', function () { showLoading(); });
+  video.addEventListener('pause', function () {
+    if (bigPlay) bigPlay.classList.remove('hide');
+  });
+  video.addEventListener('waiting', showLoading);
   video.addEventListener('canplay', hideLoading);
-  video.addEventListener('error', function () { hideLoading(); setStatus('تعذر التشغيل'); });
+  video.addEventListener('error', function () {
+    hideLoading();
+    setStatus('تعذر التشغيل');
+  });
 })();

@@ -54,6 +54,27 @@
   var allTypes = [];
   var allVideos = [];
   var currentVideos = [];
+  var selectedVideoUrl = '';
+
+  if (window.MediaLifecycle && inlineVideo) {
+    window.MediaLifecycle.register('inline-video', inlineVideo);
+  }
+
+  function startInlinePlayback() {
+    if (!inlineVideo || !selectedVideoUrl) return;
+    var token = window.MediaLifecycle ? window.MediaLifecycle.begin('inline-video') : null;
+    if (window.MediaLifecycle && token === null) return;
+    if (inlineVideo.getAttribute('src') !== selectedVideoUrl) {
+      inlineVideo.src = selectedVideoUrl;
+      inlineVideo.load();
+    }
+    var playPromise = inlineVideo.play();
+    if (playPromise && playPromise.then) {
+      playPromise.then(function () {
+        if (window.MediaLifecycle && !window.MediaLifecycle.isCurrent('inline-video', token)) inlineVideo.pause();
+      }).catch(function () {});
+    }
+  }
 
 
   function setStatus(text) {
@@ -519,9 +540,9 @@
     }
 
     /* الرابط */
-    inlineVideo.src = video.video_url;
+    selectedVideoUrl = video.video_url;
+    inlineVideo.src = selectedVideoUrl;
     inlineVideo.load();
-    inlineVideo.play().catch(function () {});
 
     /* زر التحميل */
     if (vcDownloadBtn) {
@@ -530,7 +551,7 @@
     }
 
     /* تصفير حالة الأزرار */
-    if (vcPlayBtn) vcPlayBtn.textContent = '⏸ إيقاف';
+    if (vcPlayBtn) vcPlayBtn.textContent = '▶ تشغيل';
     if (vcMuteBtn) vcMuteBtn.textContent = '🔇 كتم الصوت';
     inlineVideo.muted = false;
 
@@ -547,7 +568,7 @@
   if (vcPlayBtn && inlineVideo) {
     vcPlayBtn.addEventListener('click', function () {
       if (inlineVideo.paused) {
-        inlineVideo.play().catch(function () {});
+        startInlinePlayback();
       } else {
         inlineVideo.pause();
       }
@@ -584,10 +605,13 @@
   /* زر إغلاق المشغل */
   if (playerBackBtn && inlineVideo) {
     playerBackBtn.addEventListener('click', function () {
-
-      try { inlineVideo.pause(); } catch (e) {}
-      inlineVideo.removeAttribute('src');
-      inlineVideo.load();
+      selectedVideoUrl = '';
+      if (window.MediaLifecycle) window.MediaLifecycle.stop('inline-video');
+      else {
+        try { inlineVideo.pause(); } catch (e) {}
+        inlineVideo.removeAttribute('src');
+        inlineVideo.load();
+      }
 
       if (playerWrap) playerWrap.classList.add('hidden');
 
