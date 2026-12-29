@@ -2,13 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#3d2a21">
-  <meta name="application-name" content="مسلم">
-  <meta name="description" content="مسلم — مكتبة إسلامية للقرآن والأذكار والتفسير والابتهالات">
-  <title>مسلم — المكتبة الإسلامية</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المكتبة الإسلامية — الرئيسية • الأذكار • التفسير • القرآن • الابتهالات • التواصل • البث
 
-  <link rel="icon" type="image/svg+xml" href="assets/muslim-logo.svg">
+  </title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23d4af37'/%3E%3Cstop offset='100%25' stop-color='%23a87f1c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='%233d2a21'/%3E%3Crect x='5' y='5' width='90' height='90' rx='18' fill='none' stroke='url(%23g)' stroke-width='2.5'/%3E%3Cg fill='url(%23g)'%3E%3Cpath d='M50 22 C50 22 44 28 44 33 C44 36 46 38 50 38 C54 38 56 36 56 33 C56 28 50 22 50 22 Z'/%3E%3Cpath d='M30 42 C30 42 27 46 27 49 C27 51 28.5 52.5 30 52.5 C31.5 52.5 33 51 33 49 C33 46 30 42 30 42 Z'/%3E%3Cpath d='M70 42 C70 42 67 46 67 49 C67 51 68.5 52.5 70 52.5 C71.5 52.5 73 51 73 49 C73 46 70 42 70 42 Z'/%3E%3Crect x='22' y='60' width='3' height='18'/%3E%3Crect x='75' y='60' width='3' height='18'/%3E%3Cpath d='M30 55 L35 50 L65 50 L70 55 L70 78 L30 78 Z'/%3E%3Crect x='36' y='54' width='4' height='24' fill='%233d2a21'/%3E%3Crect x='60' y='54' width='4' height='24' fill='%233d2a21'/%3E%3Cpath d='M42 78 L42 66 C42 62 45 60 50 60 C55 60 58 62 58 66 L58 78 Z' fill='%233d2a21'/%3E%3Crect x='18' y='78' width='64' height='4'/%3E%3C/g%3E%3C/svg%3E">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +22,6 @@
 
    
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-    <script src="JS/media-lifecycle.js" defer></script>
 
     <script src="JS/APi/ahadith-api.js" defer></script>
     <script src="JS/APi/khawatir-api.js" defer></script>
@@ -40,13 +38,6 @@
 
 <body>
 
-  <div class="launch-splash" id="launchSplash" aria-hidden="true">
-    <div class="launch-splash-mark">
-      <img src="assets/muslim-logo.svg" alt="" width="88" height="88">
-      <span>مسلم</span>
-    </div>
-  </div>
-
   <button class="back-to-top" id="backToTop" type="button" aria-label="العودة للأعلى" title="العودة للأعلى">
     <i class="bi bi-arrow-up"></i>
   </button>
@@ -56,9 +47,9 @@
     <!-- HEADER -->
     <header class="app-header d-flex align-center justify-between flex-wrap gap-3">
       <div class="app-brand d-flex align-center gap-3">
-        <img class="app-logo" src="assets/muslim-logo.svg" alt="شعار مسلم" width="52" height="52">
+        <div class="app-logo">📖</div>
         <div class="app-titles d-flex flex-column">
-          <div class="app-title">مسلم</div>
+          <div class="app-title">المكتبة الإسلامية</div>
           <div class="app-subtitle"> القرآن • الأذكار • التفسير • التواصل</div>
         </div>
       </div>
@@ -69,50 +60,64 @@
         </button>
       </div>
     </header>
-    <nav class="nav-tabs" aria-label="التنقل الرئيسي">
-      <button class="nav-tab active" data-page="home" type="button" aria-label="الرئيسية">
-        <i class="tab-emoji bi bi-house-door" aria-hidden="true"></i><span class="tab-label">الرئيسية</span>
+<!-- NAV TABS — 6 أزرار -->
+<nav class="nav-tabs" role="tablist">
+
+  <button class="nav-tab active" data-page="home" type="button">
+    <span class="tab-emoji">🏠</span><span class="tab-label">الرئيسية</span>
+  </button>
+
+  <button class="nav-tab" data-page="athkar" type="button">
+    <span class="tab-emoji">📿</span><span class="tab-label">الأذكار</span>
+  </button>
+
+  <!-- 📖 القرآن — dropdown -->
+  <div class="nav-dropdown" data-dropdown="quran">
+    <button class="nav-tab nav-tab-trigger" type="button" data-trigger="quran">
+      <span class="tab-emoji">📖</span>
+      <span class="tab-label">القرآن</span>
+      <span class="dropdown-arrow">▾</span>
+    </button>
+    <div class="nav-dropdown-menu">
+      <button class="nav-dropdown-item" data-page="quran" type="button">
+        <span class="item-emoji">🎧</span>
+        <span class="item-text">القرآن الصوتي</span>
       </button>
-      <button class="nav-tab" data-page="athkar" type="button" aria-label="الأذكار">
-        <i class="tab-emoji bi bi-flower1" aria-hidden="true"></i><span class="tab-label">الأذكار</span>
+      <button class="nav-dropdown-item" data-page="tafsir" type="button">
+        <span class="item-emoji">📚</span>
+        <span class="item-text">التفسير</span>
       </button>
-      <div class="nav-dropdown" data-dropdown="quran">
-        <button class="nav-tab nav-tab-trigger" type="button" data-trigger="quran" aria-label="القرآن" aria-haspopup="true" aria-expanded="false">
-          <i class="tab-emoji bi bi-book" aria-hidden="true"></i>
-          <span class="tab-label">القرآن</span>
-          <span class="dropdown-arrow" aria-hidden="true">▾</span>
-        </button>
-        <div class="nav-dropdown-menu" role="menu" aria-label="القرآن">
-          <button class="nav-dropdown-item" data-page="quran" type="button" role="menuitem">
-            <i class="item-emoji bi bi-headphones" aria-hidden="true"></i><span class="item-text">القرآن الصوتي</span>
-          </button>
-          <button class="nav-dropdown-item" data-page="tafsir" type="button" role="menuitem">
-            <i class="item-emoji bi bi-journal-text" aria-hidden="true"></i><span class="item-text">التفسير</span>
-          </button>
-        </div>
-      </div>
-      <div class="nav-dropdown" data-dropdown="more">
-        <button class="nav-tab nav-tab-trigger" type="button" data-trigger="more" aria-label="المزيد" aria-haspopup="true" aria-expanded="false">
-          <i class="tab-emoji bi bi-grid" aria-hidden="true"></i>
-          <span class="tab-label">المزيد</span>
-          <span class="dropdown-arrow" aria-hidden="true">▾</span>
-        </button>
-        <div class="nav-dropdown-menu" role="menu" aria-label="وجهات أخرى">
-          <button class="nav-dropdown-item" data-page="ibtihalat" type="button" role="menuitem">
-            <i class="item-emoji bi bi-music-note-list" aria-hidden="true"></i><span class="item-text">الابتهالات</span>
-          </button>
-          <button class="nav-dropdown-item" data-page="tv" type="button" role="menuitem">
-            <i class="item-emoji bi bi-broadcast" aria-hidden="true"></i><span class="item-text">البث المباشر</span>
-          </button>
-          <button class="nav-dropdown-item" data-page="videos" type="button" role="menuitem">
-            <i class="item-emoji bi bi-play-btn" aria-hidden="true"></i><span class="item-text">فيديوهات</span>
-          </button>
-          <button class="nav-dropdown-item" data-page="form" type="button" role="menuitem">
-            <i class="item-emoji bi bi-envelope" aria-hidden="true"></i><span class="item-text">التواصل</span>
-          </button>
-        </div>
-      </div>
-    </nav>
+    </div>
+  </div>
+
+  <!-- 🎧 الاستماع — dropdown -->
+  <div class="nav-dropdown" data-dropdown="listen">
+    <button class="nav-tab nav-tab-trigger" type="button" data-trigger="listen">
+      <span class="tab-emoji">🎧</span>
+      <span class="tab-label">الاستماع</span>
+      <span class="dropdown-arrow">▾</span>
+    </button>
+    <div class="nav-dropdown-menu">
+      <button class="nav-dropdown-item" data-page="ibtihalat" type="button">
+        <span class="item-emoji">🎙️</span>
+        <span class="item-text">الابتهالات</span>
+      </button>
+      <button class="nav-dropdown-item" data-page="tv" type="button">
+        <span class="item-emoji">📺</span>
+        <span class="item-text">البث المباشر</span>
+      </button>
+    </div>
+  </div>
+
+  <button class="nav-tab" data-page="videos" type="button">
+    <span class="tab-emoji">🎬</span><span class="tab-label">فيديوهات</span>
+  </button>
+
+  <button class="nav-tab" data-page="form" type="button">
+    <span class="tab-emoji">✉️</span><span class="tab-label">التواصل</span>
+  </button>
+
+</nav>
     <!-- =========================================================
          PAGE 1: HOME
     ========================================================= -->

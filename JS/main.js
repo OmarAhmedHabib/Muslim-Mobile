@@ -29,11 +29,8 @@
 
   function apply(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    document.documentElement.style.colorScheme = theme;
     if (icon) icon.textContent = theme === 'dark' ? '☀️' : '🌙';
     if (text) text.textContent = theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي';
-    var themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.setAttribute('content', theme === 'dark' ? '#17130f' : '#3d2a21');
     try { localStorage.setItem('quran-theme', theme); } catch (e) {}
   }
   var saved = 'light';
@@ -67,11 +64,7 @@
     var dropdowns = document.querySelectorAll('.nav-dropdown');
 
     function closeAllDropdowns() {
-      dropdowns.forEach(function (d) {
-        d.classList.remove('open');
-        var trigger = d.querySelector('.nav-tab-trigger');
-        if (trigger) trigger.setAttribute('aria-expanded', 'false');
-      });
+      dropdowns.forEach(function (d) { d.classList.remove('open'); });
       overlay.classList.remove('show');
     }
 
@@ -111,11 +104,9 @@
         if (pages[k]) pages[k].classList.toggle('active', k === key);
       });
 
-      if (window.MediaLifecycle) window.MediaLifecycle.stop();
       setActive(key);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    window.goTo = goTo;
 
     /* ===== الأزرار اللي بتغيّر الصفحة مباشرة ===== */
     document.querySelectorAll('.nav-tab[data-page]').forEach(function (btn) {
@@ -145,7 +136,6 @@
         closeAllDropdowns();
         if (!wasOpen) {
           dropdown.classList.add('open');
-          trigger.setAttribute('aria-expanded', 'true');
           if (window.innerWidth <= 768) overlay.classList.add('show');
         }
       });
@@ -175,26 +165,6 @@
       });
     });
   })();
-/* =========================================================
-   ONE-TIME LAUNCH EXPERIENCE
-========================================================= */
-(function () {
-  var splash = document.getElementById('launchSplash');
-  if (!splash) return;
-  var alreadyShown = false;
-  try { alreadyShown = sessionStorage.getItem('muslim-launch-shown') === '1'; } catch (e) {}
-  if (alreadyShown) {
-    splash.remove();
-    return;
-  }
-  try { sessionStorage.setItem('muslim-launch-shown', '1'); } catch (e) {}
-  window.setTimeout(function () {
-    splash.classList.add('is-leaving');
-    window.setTimeout(function () {
-      if (splash.parentNode) splash.parentNode.removeChild(splash);
-    }, 420);
-  }, 720);
-})();
 /* =========================================================
    SURAH NAMES — محمي داخل namespace
 ========================================================= */
@@ -251,7 +221,6 @@ var Player = (function () {
       getElements: function () { return {}; }
     };
   }
-  if (window.MediaLifecycle) window.MediaLifecycle.register('audio', audio);
 
   /* ===== Helper: تنسيق الوقت ===== */
   function fmtTime(s) {
@@ -271,8 +240,6 @@ var Player = (function () {
      show()
   ========================================================= */
   function show(opts) {
-    var token = window.MediaLifecycle ? window.MediaLifecycle.begin('audio') : null;
-    if (window.MediaLifecycle && token === null) return null;
     if (playerArt && opts.art) playerArt.textContent = opts.art;
     if (titleEl) titleEl.textContent = opts.title || '';
     if (subEl) subEl.textContent = opts.sub || '';
@@ -297,11 +264,7 @@ var Player = (function () {
     audio.load();
 
     var playPromise = audio.play();
-    if (playPromise && playPromise.then) {
-      playPromise.then(function () {
-        if (window.MediaLifecycle && !window.MediaLifecycle.isCurrent('audio', token)) audio.pause();
-      }).catch(function () {});
-    }
+    if (playPromise && playPromise.catch) playPromise.catch(function () {});
 
     return playPromise;
   }
@@ -310,7 +273,6 @@ var Player = (function () {
      close()
   ========================================================= */
   function close() {
-    if (window.MediaLifecycle) window.MediaLifecycle.stop('audio');
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
@@ -1026,8 +988,6 @@ var Player = (function () {
     var surahName = window.SURAH_NAMES[surahNum - 1] || ('سورة ' + surahNum);
 
     await renderQuranText(surahNum);
-    var quranPage = document.getElementById('page-quran');
-    if (!quranPage || !quranPage.classList.contains('active')) return;
 
     var audio = Player.getAudio();
     if (!audio) return;
