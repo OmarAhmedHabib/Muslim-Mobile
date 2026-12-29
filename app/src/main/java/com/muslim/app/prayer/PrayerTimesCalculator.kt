@@ -2,7 +2,7 @@ package com.muslim.app.prayer
 
 import com.batoulapps.adhan.CalculationMethod
 import com.batoulapps.adhan.Coordinates
-import com.batoulapps.adhan.DateComponents
+import com.batoulapps.adhan.data.DateComponents
 import com.batoulapps.adhan.Madhab
 import com.batoulapps.adhan.PrayerTimes
 import com.muslim.app.data.AppPreferences
@@ -39,7 +39,7 @@ private val methods = mapOf(
     "DUBAI" to ("دبي" to CalculationMethod.DUBAI),
     "QATAR" to ("قطر" to CalculationMethod.QATAR),
     "KUWAIT" to ("الكويت" to CalculationMethod.KUWAIT),
-    "MOONSIGHTING_COMMITTEE" to ("لجنة رؤية الهلال" to CalculationMethod.MOONSIGHTING_COMMITTEE),
+    "MOONSIGHTING_COMMITTEE" to ("لجنة رؤية الهلال" to CalculationMethod.MOON_SIGHTING_COMMITTEE),
     "SINGAPORE" to ("سنغافورة" to CalculationMethod.SINGAPORE),
     "NORTH_AMERICA" to ("أمريكا الشمالية" to CalculationMethod.NORTH_AMERICA)
 )

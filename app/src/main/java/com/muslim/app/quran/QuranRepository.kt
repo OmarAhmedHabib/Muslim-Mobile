@@ -84,7 +84,7 @@ class QuranRepository(private val context: Context) {
                     Ayah(surahNumber, ayahNumber, fields[2])
                 }.toList()
             }
-        val metadata = context.assets.open("quran-data.xml").bufferedReader(Charsets.UTF_8).use { reader ->
+        context.assets.open("quran-data.xml").bufferedReader(Charsets.UTF_8).use { reader ->
             val parser = Xml.newPullParser()
             parser.setInput(reader)
             val surahs = mutableListOf<Surah>()
@@ -107,9 +107,8 @@ class QuranRepository(private val context: Context) {
                     "page" -> marker(parser, index)?.let(pageStarts::add)
                 }
             }
-            QuranMetadata(surahs, juzStarts, hizbStarts, pageStarts)
+            QuranData(surahs, ayahs, QuranMetadata(juzStarts, hizbStarts, pageStarts))
         }
-        QuranData(metadata.surahs, ayahs, metadata)
     }
 
     private companion object {
