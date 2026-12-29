@@ -1,0 +1,20 @@
+{
+  "name": "muslim-islamic-library",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android app wrapper for the Islamic Library website",
+  "scripts": {
+    "build": "node scripts/build-web.js",
+    "android:add": "npm run build && cap add android",
+    "android:sync": "npm run build && cap sync android",
+    "android:open": "cap open android",
+    "android:apk": "npm run android:sync && cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
