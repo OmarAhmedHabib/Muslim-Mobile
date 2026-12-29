@@ -2,7 +2,7 @@
   "name": "muslim-islamic-library",
   "version": "1.0.0",
   "private": true,
-  "description": "Android app wrapper for the Islamic Library website",
+  "description": "Arabic-first Android app with a native Kotlin shell and retained Capacitor modules",
   "scripts": {
     "build": "node scripts/build-web.js",
     "android:add": "npm run build && cap add android",
