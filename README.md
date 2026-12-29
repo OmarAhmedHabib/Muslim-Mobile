@@ -1,85 +1,69 @@
-# المكتبة الإسلامية — تطبيق Android
+# المكتبة الإسلامية
 
-المشروع مبني بـ HTML وCSS وJavaScript، وتم تجهيزه ليعمل كتطبيق Android باستخدام Capacitor. تُحمَّل ملفات الموقع محليًا داخل التطبيق، بينما تحتاج البيانات والبث والصوت إلى اتصال بالإنترنت.
+تطبيق المكتبة الإسلامية مبني بملفات HTML وCSS وJavaScript، ويُغلّف كتطبيق Android باستخدام Capacitor. ملفات الواجهة الموجودة في المستودع تُضمّن داخل التطبيق لتعمل دون اتصال، أما خدمات API والبث والصوت البعيد فتحتاج إلى اتصال بالإنترنت.
 
-## المتطلبات
+## تنزيل التطبيق وتثبيته على Android
 
-- Node.js 20 أو أحدث وnpm
-- Android Studio مع Android SDK Platform 35 وAndroid SDK Build-Tools
-- JDK 17
+### أحدث إصدار
 
-يمكن تثبيت مكونات Android المطلوبة من **Android Studio > Tools > SDK Manager**.
+[![تنزيل أحدث إصدار Android](https://img.shields.io/badge/تنزيل-أحدث%20إصدار%20Android-2e7d32?logo=android&logoColor=white)](https://github.com/OmarAhmedHabib/Muslim-Mobile/releases/latest)
 
-## تنزيل التطبيق وتثبيته على هاتف Android
+1. افتح [صفحة أحدث إصدار](https://github.com/OmarAhmedHabib/Muslim-Mobile/releases/latest) من هاتف Android.
+2. في قسم **Assets**، نزّل ملف APK. إذا كان الاسم يحتوي على `debug-signed-testing` فهذا إصدار تجريبي موقّع بمفتاح التطوير وليس بمفتاح إنتاج؛ أما ملف APK في الإصدار الموقّع للنشر فيكون اسمه مثل `Muslim-Mobile-1.0.0.apk`.
+3. بعد اكتمال التنزيل، افتح ملف APK من إشعار التنزيل أو من مجلد **التنزيلات**.
+4. إذا طلب Android السماح بالتثبيت من هذا المصدر، اختر **الإعدادات** وفعّل **السماح من هذا المصدر** للمتصفح أو تطبيق الملفات الذي فتح الملف، ثم ارجع وأعد فتح APK.
+5. اختر **تثبيت**، ثم افتح **المكتبة الإسلامية** من قائمة التطبيقات.
 
-إذا نُشر ملف APK على GitHub:
+نزّل التطبيق من صفحة الإصدارات الرسمية فقط. قد تختلف أسماء خيارات التثبيت باختلاف إصدار Android والشركة المصنّعة.
 
-1. افتح صفحة المشروع على GitHub، ثم اختر **Releases**. يمكنك فتح أحدث إصدار مباشرةً من `https://github.com/<USERNAME>/<REPOSITORY>/releases/latest` بعد استبدال القيم باسم صاحب المستودع واسم المشروع.
-2. من قسم **Assets** نزّل ملف `app-debug.apk` أو ملف APK الذي أرفقه ناشر الإصدار. لا تنزّل **Source code (zip)** إذا كان هدفك تثبيت التطبيق؛ هذا يحتوي على ملفات المشروع وليس تطبيقًا جاهزًا.
-3. افتح ملف APK من مجلد **التنزيلات** على الهاتف، ثم وافق على التثبيت. إذا طلب Android ذلك، اسمح مؤقتًا للمتصفح أو تطبيق الملفات بتثبيت تطبيقات غير معروفة، ثم أعد محاولة فتح الملف.
-4. بعد انتهاء التثبيت، افتح **المكتبة الإسلامية** من قائمة التطبيقات.
+### تنزيل إصدار تجريبي من GitHub Actions
 
-نزّل ملفات APK من صفحة المشروع الرسمية فقط. قد تختلف أسماء خيارات السماح بالتثبيت حسب إصدار Android.
+تُنشأ نسخة Debug تلقائيًا عند كل دفع إلى فرع `main`، ويمكن بدء بناء يدوي:
 
-> إذا لم تجد قسم **Releases** أو ملف APK ضمن **Assets**، فهذا يعني أنه لم يُنشر ملف تثبيت جاهز بعد. نزّل ملفات المشروع وابنِ APK باتباع الخطوات أدناه، أو اطلب من ناشر المشروع إرفاق ملف APK بإصدار GitHub.
+1. افتح تبويب [Actions](https://github.com/OmarAhmedHabib/Muslim-Mobile/actions).
+2. اختر **Build Android APK** ثم افتح آخر تشغيل ناجح.
+3. من قسم **Artifacts** نزّل `Muslim-Mobile-Android-APK`.
+4. فك ضغط الملف على الهاتف أو الكمبيوتر، ثم ثبّت `app-debug.apk` بالطريقة الموضحة أعلاه.
 
-## تنزيل ملفات المشروع من GitHub وبناء التطبيق
+تُحذف ملفات Actions التجريبية بعد 30 يومًا. لا تُعد نسخة Debug بديلاً عن إصدار موقّع للنشر.
 
-1. افتح صفحة المشروع على GitHub واختر **Code > Download ZIP**، ثم فك ضغط الملف على الكمبيوتر. أو استنسخ المستودع من الطرفية:
+## إنشاء إصدار جديد
 
-   ```powershell
-   git clone https://github.com/<USERNAME>/<REPOSITORY>.git
-   cd <REPOSITORY>
-   ```
+عند إنشاء ودفع وسم إصدار مثل `v1.0.0`، ينشئ GitHub Actions إصدارًا في صفحة **Releases** ويرفق به APK:
 
-2. ثبّت المتطلبات المذكورة أعلاه، ثم افتح PowerShell في مجلد المشروع وشغّل:
-
-   ```powershell
-   npm install
-   ```
-
-3. إذا كان مجلد `android/` موجودًا في ملفات المشروع، انتقل مباشرةً إلى [بناء APK للتجربة](#بناء-apk-للتجربة). إذا لم يكن موجودًا، أنشئ مشروع Android أول مرة:
-
-   ```powershell
-   npm run android:add
-   ```
-
-4. ابنِ ملف APK، ثم انقله إلى الهاتف بكابل USB أو نزّله من مساحة تخزين موثوقة:
-
-   ```powershell
-   npm run android:apk
-   ```
-
-   مكان الملف الناتج موضح في القسم التالي. بعد نقله إلى الهاتف، اتبع خطوات تثبيت APK أعلاه.
-
-## فتح المشروع في Android Studio
-
-```powershell
-npm run android:open
+```bash
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
-## بناء APK للتجربة
+إذا لم تُضبط أسرار التوقيع أدناه، ينشر سير العمل APK موقّعًا بمفتاح Android debug الافتراضي، باسم يتضمن `debug-signed-testing`، ويعلّم الإصدار كتجريبي. يمكن تثبيته للاختبار، لكنه ليس موقّعًا بمفتاح إنتاج ولا ينبغي اعتباره إصدارًا إنتاجيًا. لتوقيع الإصدارات للنشر، أضف الأسرار التالية من **Settings > Secrets and variables > Actions**:
 
-بعد إنشاء مشروع Android وتثبيت Android SDK Platform 35، شغّل:
+| اسم السر | المحتوى |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | ملف keystore بصيغة Base64 |
+| `ANDROID_KEYSTORE_PASSWORD` | كلمة مرور keystore |
+| `ANDROID_KEY_ALIAS` | اسم المفتاح داخل keystore |
+| `ANDROID_KEY_PASSWORD` | كلمة مرور المفتاح |
 
-```powershell
+تُستخدم هذه القيم في سير عمل GitHub فقط؛ لا تضع كلمات المرور أو ملف التوقيع في المستودع. يجب الحفاظ على ملف keystore نفسه للمحافظة على إمكانية تحديث التطبيق المثبت بالتوقيع ذاته.
+
+## البناء محليًا (اختياري)
+
+يتطلب البناء على الكمبيوتر Node.js 20 أو أحدث وJDK 17 وAndroid SDK Platform 35 وBuild Tools 35.0.0. لا تحتاج إلى تثبيت أدوات التطوير على الهاتف لتنزيل APK وتثبيته.
+
+```bash
+npm ci
+npm run android:sync
 npm run android:apk
 ```
 
-يوجد ملف APK التجريبي في:
+ينتج APK التجريبي في `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-```text
-android/app/build/outputs/apk/debug/app-debug.apk
-```
+الأوامر المتاحة:
 
-لإنشاء APK أو AAB موقّع للنشر، استخدم **Build > Generate Signed Bundle / APK** في Android Studio.
+- `npm run build` — تجهيز ملفات الويب في `www/`.
+- `npm run android:sync` — تجهيز ملفات الويب ومزامنة Capacitor مع Android.
+- `npm run android:apk` — مزامنة المشروع وبناء APK تجريبي والتحقق من وجوده.
+- `npm run android:open` — فتح مشروع Android في Android Studio.
 
-## تحديث ملفات التطبيق
-
-بعد تعديل `index.html` أو ملفات `CSS/` أو `JS/`، شغّل:
-
-```powershell
-npm run android:sync
-```
-
-ثم أعد تشغيل التطبيق أو ابنِه من جديد. الملفات المولّدة داخل `www/` ليست مصدرًا للتعديل.
+عدّل ملفات المصدر في `index.html` و`CSS/` و`JS/`، ثم شغّل المزامنة قبل البناء. لا تعدّل الملفات المولّدة داخل `www/` مباشرة.
