@@ -49,7 +49,7 @@ git push origin v1.0.0
 
 ## البناء محليًا (اختياري)
 
-يتطلب البناء على الكمبيوتر Node.js 20 أو أحدث وJDK 17 وAndroid SDK Platform 35 وBuild Tools 35.0.0. لا تحتاج إلى تثبيت أدوات التطوير على الهاتف لتنزيل APK وتثبيته.
+يتطلب البناء على الكمبيوتر Node.js 20 أو أحدث وJDK 21 وAndroid SDK Platform 35 وBuild Tools 35.0.0. لا تحتاج إلى تثبيت أدوات التطوير على الهاتف لتنزيل APK وتثبيته.
 
 ```bash
 npm ci

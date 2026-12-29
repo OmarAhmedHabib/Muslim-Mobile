@@ -26,7 +26,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '21'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -93,7 +93,9 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: bash ./gradlew --no-daemon -PversionName="$VERSION_NAME" -PversionCode="$VERSION_CODE" assembleRelease
+        run: |
+          bash ./gradlew --no-daemon --version
+          bash ./gradlew --no-daemon -PversionName="$VERSION_NAME" -PversionCode="$VERSION_CODE" assembleRelease
 
       - name: Verify and package APK
         id: package-apk
